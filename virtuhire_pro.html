@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=1440"/>
+<title>Virtuhire — Competitive Intelligence · CloudShift</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   DESIGN TOKENS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+:root {
+  /* Core palette */
+  --navy-900: #04081f;
+  --navy-800: #080e30;
+  --navy-700: #0c1548;
+  --navy-600: #111d60;
+  --navy-500: #1a2980;
+  --cyan-400: #22d3ee;
+  --cyan-300: #67e8f9;
+  --violet-500: #8b5cf6;
+  --violet-400: #a78bfa;
+  --violet-300: #c4b5fd;
+  --blue-400: #60a5fa;
+
+  /* Gradient accent */
+  --grad-accent: linear-gradient(135deg, var(--cyan-400) 0%, var(--blue-400) 50%, var(--violet-500) 100%);
+  --grad-accent-h: linear-gradient(135deg, var(--cyan-300) 0%, var(--blue-400) 50%, var(--violet-400) 100%);
+
+  /* Surface */
+  --surface-1: rgba(255,255,255,0.04);
+  --surface-2: rgba(255,255,255,0.07);
+  --surface-3: rgba(255,255,255,0.11);
+  --surface-hover: rgba(255,255,255,0.06);
+
+  /* Borders */
+  --border-subtle: rgba(255,255,255,0.07);
+  --border-default: rgba(255,255,255,0.11);
+  --border-accent: rgba(34,211,238,0.25);
+
+  /* Text */
+  --text-primary: rgba(255,255,255,0.96);
+  --text-secondary: rgba(255,255,255,0.58);
+  --text-tertiary: rgba(255,255,255,0.32);
+  --text-accent: var(--cyan-400);
+
+  /* Radius */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; scroll-behavior: smooth; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--navy-900);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 10% 0%, rgba(34,211,238,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 90% 100%, rgba(139,92,246,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(17,29,96,0.6) 0%, transparent 100%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  min-width: 1440px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle grid texture */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none; z-index: 0;
+}
+
+.page { width: 1440px; margin: 0 auto; position: relative; z-index: 1; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   NAV
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.nav {
+  width: 1440px; height: 60px;
+  background: rgba(4,8,31,0.88);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-left { display: flex; align-items: center; gap: 36px; }
+.nav-brand { display: flex; align-items: center; gap: 10px; }
+.nav-logo {
+  width: 30px; height: 30px;
+  background: var(--grad-accent);
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-logo svg { width: 13px; height: 13px; fill: var(--navy-900); }
+.nav-wordmark {
+  font-size: 13px; font-weight: 800; color: var(--text-primary);
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.nav-wordmark span {
+  background: var(--grad-accent);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.nav-links { display: flex; gap: 2px; }
+.nav-link {
+  font-size: 12.5px; font-weight: 500; color: var(--text-secondary);
+  padding: 5px 13px; border-radius: var(--r-sm);
+  cursor: pointer; transition: all .15s; text-decoration: none; letter-spacing: .01em;
+}
+.nav-link:hover { color: var(--text-primary); background: var(--surface-2); }
+.nav-link.active {
+  color: var(--cyan-400);
+  background: rgba(34,211,238,0.08);
+  border: 1px solid rgba(34,211,238,0.2);
+}
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.nav-pill {
+  font-size: 11px; font-weight: 600; letter-spacing: .04em;
+  background: rgba(139,92,246,0.12);
+  color: var(--violet-400);
+  border: 1px solid rgba(139,92,246,0.25);
+  padding: 4px 12px; border-radius: 20px;
+}
+.nav-divider { width: 1px; height: 18px; background: var(--border-subtle); }
+.nav-avatar {
+  width: 30px; height: 30px;
+  background: var(--grad-accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800; color: var(--navy-900);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PAGE HEADER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.page-header {
+  background: rgba(4,8,31,0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 32px 40px 26px;
+}
+.page-header-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.page-eyebrow {
+  font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--cyan-400); margin-bottom: 6px; display: flex; align-items: center; gap: 8px;
+}
+.page-eyebrow::before {
+  content: ''; display: inline-block; width: 20px; height: 1px;
+  background: var(--cyan-400); flex-shrink: 0;
+}
+.page-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 30px; font-weight: 400; font-style: italic;
+  color: var(--text-primary);
+  letter-spacing: -.01em; margin-bottom: 5px; line-height: 1.2;
+}
+.page-subtitle { font-size: 12.5px; color: var(--text-secondary); font-weight: 400; letter-spacing: .01em; }
+.header-actions { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.btn-ghost {
+  font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  border: 1px solid var(--border-default); padding: 7px 16px;
+  border-radius: var(--r-sm); cursor: pointer;
+  background: var(--surface-1);
+  transition: all .15s; letter-spacing: .01em;
+}
+.btn-ghost:hover { color: var(--text-primary); border-color: var(--border-accent); background: var(--surface-2); }
+.btn-primary {
+  font-size: 12px; font-weight: 700; color: var(--navy-900);
+  background: var(--grad-accent);
+  border: none; padding: 7px 18px; border-radius: var(--r-sm);
+  cursor: pointer; transition: opacity .15s; letter-spacing: .01em;
+}
+.btn-primary:hover { opacity: 0.85; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   KPI STRIP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.kpi-card {
+  background: var(--surface-1);
+  padding: 22px 32px; position: relative; overflow: hidden;
+  border-right: 1px solid var(--border-subtle);
+  transition: background .15s;
+}
+.kpi-card:last-child { border-right: none; }
+.kpi-card:hover { background: var(--surface-2); }
+.kpi-card::after {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: var(--grad-accent);
+  opacity: 0; transition: opacity .2s;
+}
+.kpi-card:hover::after { opacity: 1; }
+.kpi-label {
+  font-size: 10px; font-weight: 700; color: var(--text-tertiary);
+  letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px;
+}
+.kpi-value {
+  font-size: 30px; font-weight: 800; color: var(--text-primary);
+  line-height: 1; letter-spacing: -.03em;
+}
+.kpi-value sup {
+  font-size: 12px; font-weight: 500; color: var(--text-secondary);
+  margin-left: 2px; vertical-align: super; letter-spacing: 0;
+}
+.kpi-delta {
+  font-size: 11px; font-weight: 600; color: var(--cyan-400);
+  margin-top: 7px; letter-spacing: .02em;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   CONTENT LAYOUT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.content { padding: 24px 40px; display: flex; flex-direction: column; gap: 16px; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SECTION CARD
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.section-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.section-header {
+  background: rgba(4,8,31,0.5);
+  padding: 13px 22px;
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; user-select: none; transition: background .15s;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.section-header:hover { background: rgba(4,8,31,0.7); }
+.section-header-left { display: flex; align-items: center; gap: 12px; }
+.section-title {
+  font-size: 10.5px; font-weight: 800; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--text-primary);
+}
+.section-badge {
+  font-size: 10px; font-weight: 600;
+  background: rgba(34,211,238,0.08);
+  color: var(--cyan-400);
+  border: 1px solid rgba(34,211,238,0.18);
+  padding: 2px 10px; border-radius: 20px; letter-spacing: .02em;
+}
+.section-toggle { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; color: var(--text-tertiary); }
+.section-toggle svg {
+  width: 13px; height: 13px; fill: none;
+  stroke: var(--text-tertiary); stroke-width: 1.8; transition: transform .25s;
+}
+.section-toggle svg.open { transform: rotate(180deg); }
+.section-body { overflow: hidden; transition: max-height .35s cubic-bezier(.4,0,.2,1); }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PRODUCT GRID
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.product-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+.product-cell {
+  padding: 20px 24px;
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background .15s;
+}
+.product-cell:hover { background: var(--surface-hover); }
+.product-cell:nth-child(4n) { border-right: none; }
+.product-cell:nth-child(n+5) { border-bottom: none; }
+.product-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.product-name { display: flex; align-items: center; gap: 8px; }
+.chk-box {
+  width: 15px; height: 15px;
+  background: var(--grad-accent);
+  border-radius: 3px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.chk-box svg { width: 8px; height: 8px; }
+.product-name-text { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+.ic-score {
+  font-size: 10px; font-weight: 800; color: var(--navy-900);
+  background: var(--grad-accent);
+  padding: 2px 9px; border-radius: 20px; letter-spacing: .03em;
+}
+.chips-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip-tag {
+  font-size: 11px; font-weight: 500;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  padding: 3px 10px; border-radius: 20px;
+  transition: all .15s; cursor: default;
+}
+.chip-tag:hover {
+  background: rgba(34,211,238,0.08);
+  border-color: rgba(34,211,238,0.25);
+  color: var(--cyan-400);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   CHARTS ROW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.charts-row { display: grid; grid-template-columns: repeat(3, 1fr); }
+.chart-cell { border-right: 1px solid var(--border-subtle); }
+.chart-cell:last-child { border-right: none; }
+.chart-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 22px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer; user-select: none; transition: background .12s;
+}
+.chart-header:hover { background: var(--surface-hover); }
+.chart-title {
+  font-size: 10px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--text-tertiary);
+}
+.chart-expand {
+  width: 22px; height: 22px; border-radius: var(--r-xs);
+  background: var(--surface-2); border: 1px solid var(--border-subtle);
+  display: flex; align-items: center; justify-content: center; transition: background .12s;
+}
+.chart-expand:hover { background: var(--surface-3); }
+.chart-expand svg {
+  width: 10px; height: 10px; fill: none;
+  stroke: var(--text-tertiary); stroke-width: 1.8; transition: transform .25s;
+}
+.chart-expand svg.open { transform: rotate(180deg); }
+.chart-body { overflow: hidden; transition: max-height .35s cubic-bezier(.4,0,.2,1); }
+.chart-inner { padding: 18px 22px 22px; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   INSIGHT BOX
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.insight-box {
+  background: rgba(34,211,238,0.05);
+  border-left: 2px solid var(--cyan-400);
+  border-radius: 0 var(--r-xs) var(--r-xs) 0;
+  padding: 10px 14px; font-size: 12px; line-height: 1.65;
+  color: var(--text-secondary); margin-bottom: 14px;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SEGMENT TABLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.seg-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.seg-table th {
+  text-align: left; padding: 5px 0;
+  font-size: 9.5px; font-weight: 700; color: var(--text-tertiary);
+  letter-spacing: .08em; text-transform: uppercase;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.seg-table th:last-child { text-align: right; }
+.seg-table td {
+  padding: 7px 0; border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+.seg-table td:last-child { text-align: right; font-weight: 700; }
+.seg-dot { width: 7px; height: 7px; border-radius: 2px; display: inline-block; margin-right: 8px; vertical-align: middle; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   LEGEND
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); }
+.legend-swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.legend-swatch.round { border-radius: 50%; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   MARKET GAP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.gap-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+.gap-cell {
+  padding: 24px 26px;
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background .15s; position: relative;
+}
+.gap-cell:hover { background: var(--surface-hover); }
+.gap-cell:nth-child(3n) { border-right: none; }
+.gap-cell:nth-child(n+7) { border-bottom: none; }
+.gap-badge {
+  display: inline-flex; align-items: center;
+  font-size: 9px; font-weight: 800; letter-spacing: .1em;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 20px; margin-bottom: 12px;
+}
+.gap-badge-pricing { background: rgba(34,211,238,0.08); color: var(--cyan-400); border: 1px solid rgba(34,211,238,0.2); }
+.gap-badge-workflow { background: rgba(167,139,250,0.1); color: var(--violet-400); border: 1px solid rgba(167,139,250,0.22); }
+.gap-badge-experience { background: rgba(96,165,250,0.1); color: var(--blue-400); border: 1px solid rgba(96,165,250,0.22); }
+.gap-badge-trust { background: rgba(139,92,246,0.1); color: var(--violet-300); border: 1px solid rgba(139,92,246,0.22); }
+.gap-title {
+  font-size: 13px; font-weight: 700; color: var(--text-primary);
+  margin-bottom: 9px; line-height: 1.38;
+}
+.gap-desc {
+  font-size: 12px; color: var(--text-secondary); line-height: 1.65;
+  margin-bottom: 14px;
+}
+.gap-rec {
+  font-size: 12px; line-height: 1.65; color: var(--text-secondary);
+  background: rgba(34,211,238,0.04);
+  border-left: 2px solid var(--cyan-400);
+  border-radius: 0 var(--r-xs) var(--r-xs) 0;
+  padding: 10px 14px;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PARTNERSHIP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.partner-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+.partner-cell {
+  padding: 20px 24px;
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background .15s;
+}
+.partner-cell:hover { background: var(--surface-hover); }
+.partner-cell:nth-child(3n) { border-right: none; }
+.partner-badge {
+  display: inline-flex; align-items: center;
+  font-size: 9px; font-weight: 800; letter-spacing: .1em;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 20px; margin-bottom: 9px;
+}
+.pb-tech { background: rgba(34,211,238,0.08); color: var(--cyan-400); border: 1px solid rgba(34,211,238,0.2); }
+.pb-data { background: rgba(167,139,250,0.1); color: var(--violet-400); border: 1px solid rgba(167,139,250,0.22); }
+.pb-comark { background: rgba(96,165,250,0.1); color: var(--blue-400); border: 1px solid rgba(96,165,250,0.22); }
+.pb-strat { background: rgba(196,181,253,0.1); color: var(--violet-300); border: 1px solid rgba(196,181,253,0.2); }
+.pb-dist { background: rgba(34,211,238,0.06); color: var(--cyan-300); border: 1px solid rgba(34,211,238,0.15); }
+.pb-channel { background: rgba(139,92,246,0.1); color: var(--violet-400); border: 1px solid rgba(139,92,246,0.2); }
+.partner-title { font-size: 12.5px; font-weight: 500; color: var(--text-secondary); line-height: 1.5; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   TARGET / RESELLERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.target-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+.target-cell {
+  padding: 22px 26px;
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background .15s;
+}
+.target-cell:hover { background: var(--surface-hover); }
+.target-cell:nth-child(3n) { border-right: none; }
+.target-cell:nth-last-child(-n+3) { border-bottom: none; }
+.target-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.target-name { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
+.target-country {
+  font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  background: rgba(34,211,238,0.08); color: var(--cyan-400);
+  border: 1px solid rgba(34,211,238,0.2); padding: 3px 10px; border-radius: 20px;
+}
+.target-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.65; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   INDUSTRY NEWS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.news-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+.news-cell {
+  padding: 20px 24px;
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background .15s; cursor: pointer;
+}
+.news-cell:hover { background: var(--surface-hover); }
+.news-cell:nth-child(3n) { border-right: none; }
+.news-cell:nth-last-child(-n+3) { border-bottom: none; }
+.news-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
+.news-source { font-size: 10px; font-weight: 700; letter-spacing: .07em; color: var(--cyan-400); text-transform: uppercase; }
+.news-date { font-size: 10px; color: var(--text-tertiary); font-weight: 500; }
+.news-title { font-size: 12.5px; font-weight: 700; color: var(--text-primary); line-height: 1.4; margin-bottom: 8px; }
+.news-snippet { font-size: 12px; color: var(--text-secondary); line-height: 1.65; }
+.news-chars { font-size: 10px; color: var(--text-tertiary); margin-top: 7px; font-weight: 500; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   FOOTER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.footer {
+  background: rgba(4,8,31,0.8);
+  border-top: 1px solid var(--border-subtle);
+  padding: 18px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 8px;
+}
+.footer-text { font-size: 11px; color: var(--text-tertiary); font-weight: 500; letter-spacing: .02em; }
+.footer-right { display: flex; gap: 24px; }
+.footer-link { font-size: 11px; color: var(--text-tertiary); text-decoration: none; transition: color .15s; font-weight: 500; }
+.footer-link:hover { color: var(--cyan-400); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-left">
+      <div class="nav-brand">
+        <div class="nav-logo"><svg viewBox="0 0 14 14"><path d="M0 0h6v6H0zm7 0h6v6H7zm0 7h6v6H7zM0 7h6v6H0z"/></svg></div>
+        <span class="nav-wordmark">CLOUD<span>SHIFT</span></span>
+      </div>
+      <div class="nav-links">
+        <a class="nav-link" href="#">Overview</a>
+        <a class="nav-link active" href="#">Intelligence</a>
+        <a class="nav-link" href="#">Competitors</a>
+        <a class="nav-link" href="#">Market</a>
+        <a class="nav-link" href="#">Reports</a>
+      </div>
+    </div>
+    <div class="nav-right">
+      <span class="nav-pill">Virtuhire Research</span>
+      <div class="nav-divider"></div>
+      <div class="nav-avatar">VH</div>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="page-eyebrow">Competitive Intelligence</div>
+        <div class="page-title">Virtuhire Dashboard</div>
+        <div class="page-subtitle">Recruitment Technology Sector · Updated May 2026</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-ghost">Export PDF</button>
+        <button class="btn-ghost">Share</button>
+        <button class="btn-primary">+ Add Competitor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip">
+    <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-value">12.7<sup>bn</sup></div><div class="kpi-delta">Market Total</div></div>
+    <div class="kpi-card"><div class="kpi-label">Total Funding</div><div class="kpi-value">8.3<sup>bn</sup></div><div class="kpi-delta">Sector</div></div>
+    <div class="kpi-card"><div class="kpi-label">YoY Growth</div><div class="kpi-value">29.0<sup>%</sup></div><div class="kpi-delta">Strong</div></div>
+    <div class="kpi-card"><div class="kpi-label">Capital Efficiency</div><div class="kpi-value">1.5<sup>x</sup></div></div>
+    <div class="kpi-card"><div class="kpi-label">TAM</div><div class="kpi-value">146.4<sup>m</sup></div></div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- PRODUCT SPECIALTIES -->
+    <div class="section-card">
+      <div class="section-header" onclick="toggleSection('spec-body','spec-arrow','spec-lbl')">
+        <div class="section-header-left">
+          <span class="section-title">Main Product Specialties</span>
+          <span class="section-badge">4 products · Main Product</span>
+        </div>
+        <div class="section-toggle">
+          <span id="spec-lbl">Collapse</span>
+          <svg id="spec-arrow" viewBox="0 0 14 14" class="open"><polyline points="2,4 7,10 12,4"/></svg>
+        </div>
+      </div>
+      <div id="spec-body" class="section-body" style="max-height:600px;">
+        <div class="product-grid">
+          <div class="product-cell">
+            <div class="product-head">
+              <div class="product-name">
+                <div class="chk-box"><svg viewBox="0 0 9 9"><path d="M1.5 4.5l2.5 2.5 4-4" stroke="#04081f" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <span class="product-name-text">Virtuhire Official</span>
+              </div>
+              <span class="ic-score">IC 9</span>
+            </div>
+            <div class="chips-wrap">
+              <span class="chip-tag">Recruitment Software</span><span class="chip-tag">Interview Management</span><span class="chip-tag">Video Interviewing</span><span class="chip-tag">Streamlined Hiring</span><span class="chip-tag">Data-Driven Hiring</span><span class="chip-tag">Candidate Experience</span><span class="chip-tag">Smart Hiring</span><span class="chip-tag">Recruitment Technology</span>
+            </div>
+          </div>
+          <div class="product-cell">
+            <div class="product-head">
+              <div class="product-name">
+                <div class="chk-box"><svg viewBox="0 0 9 9"><path d="M1.5 4.5l2.5 2.5 4-4" stroke="#04081f" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <span class="product-name-text">Practitioner360</span>
+              </div>
+              <span class="ic-score">IC 8</span>
+            </div>
+            <div class="chips-wrap">
+              <span class="chip-tag">Healthcare Staffing</span><span class="chip-tag">Credentialing</span><span class="chip-tag">Clinician Management</span><span class="chip-tag">Workforce Scheduling</span><span class="chip-tag">Compliance Tracking</span><span class="chip-tag">Onboarding Automation</span><span class="chip-tag">Provider Network</span><span class="chip-tag">Talent Pipeline</span>
+            </div>
+          </div>
+          <div class="product-cell">
+            <div class="product-head">
+              <div class="product-name">
+                <div class="chk-box"><svg viewBox="0 0 9 9"><path d="M1.5 4.5l2.5 2.5 4-4" stroke="#04081f" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <span class="product-name-text">Iron Fort Solutions</span>
+              </div>
+              <span class="ic-score">IC 9</span>
+            </div>
+            <div class="chips-wrap">
+              <span class="chip-tag">Security Staffing</span><span class="chip-tag">Background Screening</span><span class="chip-tag">Risk Assessment</span><span class="chip-tag">Vetting Automation</span><span class="chip-tag">Clearance Management</span><span class="chip-tag">Contractor Oversight</span><span class="chip-tag">Compliance Software</span><span class="chip-tag">Workforce Integrity</span><span class="chip-tag">Identity Verification</span>
+            </div>
+          </div>
+          <div class="product-cell">
+            <div class="product-head">
+              <div class="product-name">
+                <div class="chk-box"><svg viewBox="0 0 9 9"><path d="M1.5 4.5l2.5 2.5 4-4" stroke="#04081f" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <span class="product-name-text">EZOFIS</span>
+              </div>
+              <span class="ic-score">IC 11</span>
+            </div>
+            <div class="chips-wrap">
+              <span class="chip-tag">Document Management</span><span class="chip-tag">Workflow Automation</span><span class="chip-tag">Digital Transformation</span><span class="chip-tag">Process Optimization</span><span class="chip-tag">HR Document Flow</span><span class="chip-tag">e-Signature</span><span class="chip-tag">Smart Forms</span><span class="chip-tag">Approval Routing</span><span class="chip-tag">Audit Trail</span><span class="chip-tag">Cloud Collaboration</span><span class="chip-tag">Paperless Office</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="section-card">
+      <div class="charts-row">
+        <div class="chart-cell">
+          <div class="chart-header" onclick="toggleChart('mkt-body','mkt-arrow')">
+            <span class="chart-title">Estimated Market Size</span>
+            <div class="chart-expand"><svg id="mkt-arrow" viewBox="0 0 10 10" class="open"><polyline points="1.5,3 5,7.5 8.5,3"/></svg></div>
+          </div>
+          <div id="mkt-body" class="chart-body" style="max-height:700px;">
+            <div class="chart-inner">
+              <div style="position:relative;height:220px;"><canvas id="c-donut" role="img" aria-label="Donut chart"></canvas></div>
+              <div class="legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#22d3ee;"></span>Large 37.8%</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa;"></span>Enterprise 32.4%</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#8b5cf6;"></span>Mid-size 16.2%</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#60a5fa;"></span>Small 13.5%</span>
+              </div>
+              <div style="margin-top:16px;">
+                <div class="insight-box">Woven reports $3.4M in revenue and $4.8M in funding. Purpose-built for multi-location franchise businesses, designed to scale to 200+ locations.</div>
+                <table class="seg-table">
+                  <thead><tr><th>Segment</th><th>Share</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="seg-dot" style="background:#22d3ee;"></span>Large</td><td style="color:#22d3ee;">37.8%</td></tr>
+                    <tr><td><span class="seg-dot" style="background:#a78bfa;"></span>Enterprise</td><td style="color:#a78bfa;">32.4%</td></tr>
+                    <tr><td><span class="seg-dot" style="background:#8b5cf6;"></span>Mid-size</td><td style="color:#8b5cf6;">16.2%</td></tr>
+                    <tr><td><span class="seg-dot" style="background:#60a5fa;"></span>Small</td><td style="color:#60a5fa;">13.5%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-cell">
+          <div class="chart-header" onclick="toggleChart('emp-body','emp-arrow')">
+            <span class="chart-title">Competitors Size by Employees</span>
+            <div class="chart-expand"><svg id="emp-arrow" viewBox="0 0 10 10" class="open"><polyline points="1.5,3 5,7.5 8.5,3"/></svg></div>
+          </div>
+          <div id="emp-body" class="chart-body" style="max-height:700px;">
+            <div class="chart-inner">
+              <div class="legend" style="margin-bottom:10px;">
+                <span class="legend-item"><span class="legend-swatch" style="background:#22d3ee;"></span>Enterprise</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa;"></span>Large</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#8b5cf6;"></span>Mid-size</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#60a5fa;"></span>Small</span>
+              </div>
+              <div style="position:relative;height:440px;"><canvas id="c-bar" role="img" aria-label="Horizontal bar chart"></canvas></div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-cell">
+          <div class="chart-header" onclick="toggleChart('bub-body','bub-arrow')">
+            <span class="chart-title">Competitors Revenue vs Funding</span>
+            <div class="chart-expand"><svg id="bub-arrow" viewBox="0 0 10 10" class="open"><polyline points="1.5,3 5,7.5 8.5,3"/></svg></div>
+          </div>
+          <div id="bub-body" class="chart-body" style="max-height:700px;">
+            <div class="chart-inner">
+              <div style="position:relative;height:400px;"><canvas id="c-bubble" role="img" aria-label="Bubble chart"></canvas></div>
+              <div class="legend">
+                <span class="legend-item"><span class="legend-swatch round" style="background:#22d3ee;"></span>OpenText</span>
+                <span class="legend-item"><span class="legend-swatch round" style="background:#a78bfa;"></span>Automation Anywhere</span>
+                <span class="legend-item"><span class="legend-swatch round" style="background:#8b5cf6;"></span>UiPath</span>
+                <span class="legend-item"><span class="legend-swatch round" style="background:#67e8f9;"></span>Appian</span>
+                <span class="legend-item"><span class="legend-swatch round" style="background:#60a5fa;"></span>OneTrust</span>
+                <span class="legend-item"><span class="legend-swatch round" style="background:#c4b5fd;"></span>MINDBODY</span>
+                <span class="legend-item"><span class="legend-swatch round" style="background:#818cf8;"></span>Workable</span>
+                <span class="legend-item"><span class="legend-swatch round" style="background:#1d4ed8;"></span>CodeSignal</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- MARKET GAP -->
+  <div class="content">
+    <div class="section-card">
+      <div class="section-header" onclick="toggleSection('gap-body','gap-arrow','gap-lbl')">
+        <div class="section-header-left">
+          <span class="section-title">Market Gap</span>
+          <span class="section-badge">8 gaps identified</span>
+        </div>
+        <div class="section-toggle">
+          <span id="gap-lbl">Collapse</span>
+          <svg id="gap-arrow" viewBox="0 0 14 14" class="open"><polyline points="2,4 7,10 12,4"/></svg>
+        </div>
+      </div>
+      <div id="gap-body" class="section-body" style="max-height:2000px;">
+        <div class="gap-grid">
+          <div class="gap-cell">
+            <div class="gap-title">Integrated Global Payment Rails in P2P Workflows</div>
+            <p class="gap-desc">The AI agent successfully extracts and approves the invoices, but I still have to log into a separate banking portal to execute the actual wire transfer.</p>
+            <div class="gap-rec">Embed native payment execution capabilities within the Accounts Payable and P2P solutions to compete directly with specialized FinTech players like Tipalti.</div>
+          </div>
+          <div class="gap-cell">
+            <div class="gap-title">Lack of Conversational AI and Screening Automation</div>
+            <p class="gap-desc">Recruiters are spending too much time on manual scheduling and basic screening instead of focusing on high-quality candidate engagement.</p>
+            <div class="gap-rec">Develop an AI-driven conversational assistant to handle initial candidate screening and automated interview scheduling, similar to Paradox's 'Olivia' and GoodTime's workflow automation.</div>
+          </div>
+          <div class="gap-cell">
+            <div class="gap-title">Enterprise Reliability and Certification Gap</div>
+            <p class="gap-desc">IT and Legal departments are hesitant to approve a 2024-founded startup for high-volume hiring without extensive security documentation and a proven track record.</p>
+            <div class="gap-rec">Pursue formal industry certifications (e.g., SOC2 Type II, GDPR compliance) and build out a 'Certified' status to compete for enterprise-level contracts currently held by well-funded giants like HireVue.</div>
+          </div>
+          <div class="gap-cell">
+            <div class="gap-badge gap-badge-pricing">Pricing</div>
+            <div class="gap-title">Underserved Mid-Market Scalable Pricing</div>
+            <p class="gap-desc">Established competitors like HireVue are often too expensive for growing mid-sized firms, while basic tools lack necessary automation features.</p>
+            <div class="gap-rec">Introduce tiered pricing models specifically optimized for the $5M–$20M revenue mid-market segment, where high-growth companies need scalable costs without enterprise-level overhead.</div>
+          </div>
+          <div class="gap-cell">
+            <div class="gap-badge gap-badge-workflow">Workflow</div>
+            <div class="gap-title">Limited Pre-built Integration Marketplace</div>
+            <p class="gap-desc">Connecting our legacy systems to modern cloud apps involves too much custom coding or professional services hours.</p>
+            <div class="gap-rec">Expand the library of native, out-of-the-box connectors for major ERPs and SaaS platforms to match the ecosystem breadth of Workato and UiPath.</div>
+          </div>
+          <div class="gap-cell">
+            <div class="gap-badge gap-badge-experience">Experience</div>
+            <div class="gap-title">Geographic Restriction to US-Only Healthcare Compliance</div>
+            <p class="gap-desc">As we expand our telehealth services to patients in Europe, Iron Fort's HIPAA-only focus leaves us vulnerable to GDPR non-compliance.</p>
+            <div class="gap-rec">Incorporate international data protection modules such as GDPR (EU) and PIPEDA (Canada) to serve healthcare organizations and business associates with a global footprint.</div>
+          </div>
+          <div class="gap-cell">
+            <div class="gap-badge gap-badge-pricing">Pricing</div>
+            <div class="gap-title">Lack of Scalable Multi-User/Enterprise Tier for Large Clinics</div>
+            <p class="gap-desc">As a practice grows, the platform feels too basic and does not provide the hierarchical permissions or unified reporting needed for a large team.</p>
+            <div class="gap-rec">Introduce a tiered pricing model that offers advanced administrative controls, centralized billing, and location-based reporting for multi-practitioner clinics and franchises.</div>
+          </div>
+          <div class="gap-cell">
+            <div class="gap-badge gap-badge-trust">Trust</div>
+            <div class="gap-title">Global Enterprise Compliance and Scalability Certification</div>
+            <p class="gap-desc">As a mid-size Canadian firm, we are unsure if the platform can handle the data residency and 24/7 global support requirements of our multinational operations.</p>
+            <div class="gap-rec">Obtain and highlight high-level enterprise certifications and establish a global support footprint to compete for the large-scale enterprise contracts held by OpenText and UiPath.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POTENTIAL PARTNERSHIP -->
+  <div class="content">
+    <div class="section-card">
+      <div class="section-header" onclick="toggleSection('partner-body','partner-arrow','partner-lbl')">
+        <div class="section-header-left">
+          <span class="section-title">Potential Partnership</span>
+          <span class="section-badge">18 opportunities</span>
+        </div>
+        <div class="section-toggle">
+          <span id="partner-lbl">Collapse</span>
+          <svg id="partner-arrow" viewBox="0 0 14 14" class="open"><polyline points="2,4 7,10 12,4"/></svg>
+        </div>
+      </div>
+      <div id="partner-body" class="section-body" style="max-height:3000px;">
+        <div class="partner-grid">
+          <div class="partner-cell"><div class="partner-badge pb-tech">Technology Integration</div><div class="partner-title">Customer Service Software, CRM, and Help Desk Solutions</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-data">Data Partnership</div><div class="partner-title">Cloud-based accounting and financial reporting software.</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-comark">Co-Marketing</div><div class="partner-title">Clinical Collaboration and Patient Engagement Platform</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-data">Data Partnership</div><div class="partner-title">Candidate feedback and recruitment experience analytics.</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-data">Data Partnership</div><div class="partner-title">AI Data Cloud, Data Warehousing, Data-Lake, and Data Sharing</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-tech">Technology Integration</div><div class="partner-title">Laboratory test ordering and management aggregator for functional medicine.</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-tech">Technology Integration</div><div class="partner-title">Healthcare Interoperability and Data Exchange Platform</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-tech">Technology Integration</div><div class="partner-title">Vector Database for AI Applications</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-tech">Technology Integration</div><div class="partner-title">Digital home exercise programs and remote patient monitoring (RPM).</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-comark">Co-Marketing</div><div class="partner-title">HIPAA-Compliant Email and Messaging</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-tech">Technology Integration</div><div class="partner-title">Identity and Access Management (IAM), SSO, and Governance</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-tech">Technology Integration</div><div class="partner-title">Headless EHR and Healthcare Developer Platform</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-strat">Strategic Alliance</div><div class="partner-title">Liquidity, Performance, Treasury Management, Payments, and Risk Management</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-dist">Distribution</div><div class="partner-title">API-first EHR and Practice Management Platform</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-strat">Strategic Alliance</div><div class="partner-title">Technical skills assessment and coding challenges</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-comark">Co-Marketing</div><div class="partner-title">Candidate experience and interview prep platform</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-tech">Technology Integration</div><div class="partner-title">SMS and texting platform for recruiters</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-data">Data Partnership</div><div class="partner-title">Recruiting CRM and candidate sourcing automation.</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-tech">Technology Integration</div><div class="partner-title">Supplements as a Service and professional-grade supplement dispensing platform.</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-channel">Channel Partnership</div><div class="partner-title">AI-driven candidate sourcing and outreach</div></div>
+          <div class="partner-cell"><div class="partner-badge pb-channel">Channel Partnership</div><div class="partner-title">Clinical-Fast EHR for Primary Care.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POTENTIAL TARGET / RESELLERS -->
+  <div class="content">
+    <div class="section-card">
+      <div class="section-header" onclick="toggleSection('target-body','target-arrow','target-lbl')">
+        <div class="section-header-left">
+          <span class="section-title">Potential Target / Resellers</span>
+          <span class="section-badge">40 targets</span>
+        </div>
+        <div class="section-toggle">
+          <span id="target-lbl">Collapse</span>
+          <svg id="target-arrow" viewBox="0 0 14 14" class="open"><polyline points="2,4 7,10 12,4"/></svg>
+        </div>
+      </div>
+      <div id="target-body" class="section-body" style="max-height:12000px;">
+        <div class="target-grid">
+          <div class="target-cell"><div class="target-head"><span class="target-name">ZoomInfo</span><span class="target-country">USA</span></div><p class="target-desc">ZoomInfo is a sales-intensive organization with constant recruitment needs for high-performing account executives. Virtuhire's data-driven hiring and interview management system are perfect for identifying and screening high-potential sales talent quickly.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Wealthsimple</span><span class="target-country">Canada</span></div><p class="target-desc">Wealthsimple operates in a highly competitive market for technical talent. Virtuhire's 'Smart Hiring' capabilities and video interviewing software help them differentiate their candidate experience and make faster, data-backed decisions in a crowded fintech space.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">WESCO International</span><span class="target-country">USA</span></div><p class="target-desc">Following its merger with Anixter, WESCO has faced significant system integration challenges. EZOFIS is specifically positioned to 'unify legacy and modern systems.' By deploying agentic automation to handle cross-system data synchronization in the Order-to-Cash cycle, WESCO can achieve operational efficiency at a scale that bridges their diverse technical landscape.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Two Chairs</span><span class="target-country">USA</span></div><p class="target-desc">Two Chairs focuses on the intersection of technology and psychotherapy. Their hybrid model aligns perfectly with Practitioner360's integrated video and appointment management capabilities. Their focus on client matching makes the 'Client Management' suite highly relevant for tracking long-term outcomes across multiple users.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Tia</span><span class="target-country">USA</span></div><p class="target-desc">Tia's hybrid care model relies on seamless data flow between clinics and tech; they are a prime candidate for replacing manual 'fire-drill' audits with automated policy tracking and BAA oversight.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Thriveworks</span><span class="target-country">USA</span></div><p class="target-desc">As a large-scale counseling group with hundreds of locations and a significant remote provider base, Thriveworks requires robust multi-user support and seamless video conferencing integration. Practitioner360's all-in-one approach addresses their need to manage high-volume client intake and practitioner scheduling without the overhead of enterprise-grade EHRs.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Thirty Madison</span><span class="target-country">USA</span></div><p class="target-desc">Managing multiple telehealth brands (Keeps, Cove, Facet) requires a centralized compliance hub; Iron Fort's ability to conduct high-quality video sessions and manage complex client records.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Talkiatry</span><span class="target-country">USA</span></div><p class="target-desc">Talkiatry is a high-growth, technology-driven psychiatry practice. Practitioner360's integrated platform provides a more cohesive user experience for their rapidly expanding team of psychiatrists than fragmented legacy systems.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Sylvan Learning</span><span class="target-country">USA</span></div><p class="target-desc">Sylvan operates on a multi-user, multi-location model where tracking student (client) progress and tutor (practitioner) schedules is critical. Practitioner360's multi-user support facilitates the interaction between center directors, tutors, and parents, while integrated video supports their growing demand for remote tutoring sessions.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Sword Health</span><span class="target-country">USA</span></div><p class="target-desc">As a leader in digital MSK care, Sword Health handles sensitive patient data and requires continuous, verifiable risk analysis to maintain audit-readiness during rapid international and clinical expansion.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Saputo Inc.</span><span class="target-country">Canada</span></div><p class="target-desc">Saputo's rapid global expansion via acquisitions has created a fragmented environment of legacy and modern systems. EZOFIS's primary offering connects these disparate systems via intelligent workflows. Their AI-infused P2P solution can standardize global accounts payable without the prohibitive cost of a complete ERP overhaul.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Pivot Physical Therapy</span><span class="target-country">USA</span></div><p class="target-desc">Pivot manages a large network of practitioners across the East Coast. Practitioner360's multi-user support is ideal for regional managers who need to oversee clinician scheduling and client management across multiple physical sites while offering telehealth options for home-bound patients.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Patterson Companies</span><span class="target-country">USA</span></div><p class="target-desc">As a major distributor with diverse product lines, Patterson manages high volumes of inventory documentation and supplier invoices. The 'Agentic AI' capability of EZOFIS is ideal for resolving discrepancies in Order-to-Cash processes where AI agents can 'decide and collaborate' on invoice exceptions that currently require manual intervention.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">PCL Construction</span><span class="target-country">Canada</span></div><p class="target-desc">Large-scale construction firms like PCL deal with extreme document variability in their P2P cycle. EZOFIS agentic workflows offer the necessary flexibility to bridge field-based legacy reporting with corporate ERPs, ensuring a higher probability of success in automating non-standardized document intake.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Owens &amp; Minor</span><span class="target-country">USA</span></div><p class="target-desc">Owens &amp; Minor sits at the intersection of logistics and healthcare. EZOFIS's focus on 'reducing errors' through agentic automation delivers a level of accuracy and auditability that meets healthcare compliance standards better than traditional, rule-based RPA.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Oula Health</span><span class="target-country">USA</span></div><p class="target-desc">Early-stage hybrid clinical providers are often trapped in spreadsheet-based compliance; Iron Fort offers an entry point to turn compliance into a continuous process as they scale their clinical footprint.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Modern Health</span><span class="target-country">USA</span></div><p class="target-desc">Modern Health combines coaching and therapy in a single employer-sponsored benefit. Practitioner360's ability to handle multi-user support for different types of practitioners within one client management system makes it a highly relevant operational solution for their internal clinical team.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Modern Health <span style="font-size:10px;opacity:0.5;">(Compliance)</span></span><span class="target-country">USA</span></div><p class="target-desc">Selling mental health services to Fortune 500 companies necessitates rigorous, verifiable HIPAA safeguards and HITRUST certification, making Iron Fort's automated policy tracking a significant upgrade over manual processes.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Maven Clinic</span><span class="target-country">USA</span></div><p class="target-desc">As a high-growth virtual clinic serving enterprise clients, they require automated HITRUST readiness and streamlined BAA management to replace manual compliance workflows that slow down clinical operations.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Landstar System</span><span class="target-country">Canada</span></div><p class="target-desc">Landstar's agent-based business model requires high-speed document processing to ensure fast carrier payments. EZOFIS's AI Agents that 'think and react' provide a competitive whitespace advantage over standard OCR by interpreting complex shipping terms and automating the verification of delivery proofs.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Kindbody</span><span class="target-country">USA</span></div><p class="target-desc">Kindbody targets the 'modern patient' who expects high-tech, streamlined interactions. Practitioner360 provides the specialized multi-user environment needed to manage diverse workflows within a single client profile.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Kinbody <span style="font-size:10px;opacity:0.5;">(Compliance)</span></span><span class="target-country">USA</span></div><p class="target-desc">Operating both physical clinics and a digital platform creates a dual compliance burden; Iron Fort's real-time visibility into MFA and encryption safeguards protects their integrated care model from breach risks.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Kinaxis</span><span class="target-country">Canada</span></div><p class="target-desc">Kinaxis deals with complex, technical supply chain solutions and needs specialized engineering and consulting talent. Virtuhire's interview management system helps organize multi-stage technical interviews, improving decision-making accuracy for high-stakes hires.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Indigo Books &amp; Music</span><span class="target-country">Canada</span></div><p class="target-desc">Indigo manages significant seasonal hiring fluctuations for its retail locations and distribution centers. They require a streamlined, cost-effective recruitment technology that can handle volume without the complexity of an enterprise-grade ERP-integrated system.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Headway</span><span class="target-country">USA</span></div><p class="target-desc">Managing a massive distributed network of mental health providers creates complex BAA and access log challenges; Iron Fort's live dashboard offers the continuous visibility needed for their high-volume compliance environment.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">GrowthSpace</span><span class="target-country">USA</span></div><p class="target-desc">GrowthSpace operates by connecting experts to employees. Practitioner360's core competency in appointment management and video conferencing directly solves the logistical friction of coordinating sessions between global experts and corporate clients.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">FreshBooks</span><span class="target-country">Canada</span></div><p class="target-desc">FreshBooks focuses on small business owners, mirroring Virtuhire's own market positioning. They need a recruitment platform that is intuitive and smart, allowing their HR team to focus on talent quality rather than administrative tasks in a remote-first setup.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Folx Health</span><span class="target-country">USA</span></div><p class="target-desc">As a virtual-first provider for sensitive populations, they need a robust, automated HIPAA framework that protects patient privacy without the overhead of a large, manual compliance department.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Finning International</span><span class="target-country">Canada</span></div><p class="target-desc">EZOFIS excels at 'unifying legacy and modern systems,' making them a high-probability fit for automating Finning's service-to-invoice workflow using agentic automation across their massive lifecycle of equipment parts and service documentation.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Equip Health</span><span class="target-country">USA</span></div><p class="target-desc">Specialized mental health care requires the highest level of trust; Iron Fort's focus on continuous, verifiable compliance helps them prove safeguard efficacy to patients and insurance partners.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Empire Company (Sobeys)</span><span class="target-country">Canada</span></div><p class="target-desc">Retail giants like Empire deal with millions of SKU-level invoices from thousands of small-to-large vendors. EZOFIS's AI-infused workflows can handle the high-volume O2C needs for grocery retail while AI agents manage price/variance disputes.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">DraftKings</span><span class="target-country">USA</span></div><p class="target-desc">DraftKings faces hyper-growth and seasonal hiring surges. They require a data-driven hiring approach and a robust interview management system to handle massive candidate pipelines for both tech and customer support roles without increasing overhead costs.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Clio</span><span class="target-country">Canada</span></div><p class="target-desc">As a mid-market SaaS leader, Clio aligns with Virtuhire's core competitive focus. They have a strong culture of remote-first hiring and need specialized interview management tools that provide better data insights than traditional, clunky ATS modules.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Chime</span><span class="target-country">USA</span></div><p class="target-desc">Chime relies heavily on a dispersed operations and support team. Virtuhire's cloud-based platform is ideal for scaling these remote departments, offering a more cost-effective and agile alternative to enterprise-heavy tools like HireVue.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">BetterUp</span><span class="target-country">USA</span></div><p class="target-desc">While BetterUp has a proprietary platform, they manage a massive network of independent contractors. Practitioner360 serves as a high-probability replacement for their coach-facing scheduling and client management tools.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Berry Global</span><span class="target-country">USA</span></div><p class="target-desc">Berry Global's manufacturing footprint involves a high volume of raw material procurement. EZOFIS's 'Agentic Process Automation' targets the inefficiency of manual invoice matching in manufacturing with a more personalized, higher-ROI implementation for Berry's regional shared service centers.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Banevity</span><span class="target-country">Canada</span></div><p class="target-desc">Banevity's mission-driven culture requires a recruitment process that is deeply human and engaging. Virtuhire's focus on candidate experience and efficient video interviewing allows them to evaluate cultural alignment early in the process while maintaining a global hiring footprint.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Aritzia</span><span class="target-country">Canada</span></div><p class="target-desc">Aritzia is a high-growth fashion brand that prioritizes brand aesthetic and candidate experience. Virtuhire's focus on streamlined, high-quality video interviewing allows Aritzia to maintain a premium brand feel during the recruitment process while managing high volumes of applicants for global retail expansion.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">Aramark</span><span class="target-country">USA</span></div><p class="target-desc">Aramark manages thousands of decentralized service locations, each generating local procurement documents and paper-based records. EZOFIS's AI Agent capabilities can automate the extraction and decision-making for localized AP workflows, reducing the administrative burden on facility managers.</p></div>
+          <div class="target-cell"><div class="target-head"><span class="target-name">ATI Physical Therapy</span><span class="target-country">USA</span></div><p class="target-desc">With high appointment frequency per patient, ATI requires an ultra-efficient appointment management system. Practitioner360 offers a competitive whitespace opportunity compared to legacy medical software by providing a more modern, user-friendly interface for both therapists and administrative staff managing multi-user clinics.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INDUSTRY NEWS -->
+  <div class="content">
+    <div class="section-card">
+      <div class="section-header" onclick="toggleSection('news-body','news-arrow','news-lbl')">
+        <div class="section-header-left">
+          <span class="section-title">Industry News</span>
+          <span class="section-badge">27 articles</span>
+        </div>
+        <div class="section-toggle">
+          <span id="news-lbl">Collapse</span>
+          <svg id="news-arrow" viewBox="0 0 14 14" class="open"><polyline points="2,4 7,10 12,4"/></svg>
+        </div>
+      </div>
+      <div id="news-body" class="section-body" style="max-height:9999px;">
+        <div class="news-grid">
+          <div class="news-cell"><div class="news-meta"><span class="news-source">networkfm / PyPI</span><span class="news-date">2026-05-04</span></div><div class="news-title">networkfm added to PyPI</div><p class="news-snippet">NetworkFm is a Python package for the econometric analysis of the dyadic network formation models with degree heterogeneity. The package accompanies the paper: Yan, Zizhong; Li, Jingrong; Zhang, Yi …</p><div class="news-chars">[+6065 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">FontFabric</span><span class="news-date">2026-05-04</span></div><div class="news-title">The Titsy Font Family by FontFabric Is a Condensed Serif Typeface That Reinvents Retro Display Typography</div><p class="news-snippet">This post contains affiliate links. We may earn a commission if you click on them and make a purchase. It's at no extra cost to you and helps us run this site.</p><div class="news-chars">[+20135 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Wall Street Journal</span><span class="news-date">2026-05-04</span></div><div class="news-title">Can Investors Trust AI Sales Figures? Asks Wall Street Journal Opinion Piece</div><p class="news-snippet">A Wall Street Journal opinion piece warns of "a troubling trend" in AI's growth. "Rather than selling software, some AI companies are paying their partners to use it." It cites OpenAI's $1.3 billion j…</p><div class="news-chars">[+2785 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Archaeology / Scotland</span><span class="news-date">2026-05-04</span></div><div class="news-title">Neolithic wooden platform found under Scottish crannog</div><p class="news-snippet">Archaeologists have used innovative techniques to reveal the secrets of a Neolithic artificial island in a Scottish loch, discovering a large timber platform hidden beneath it.</p><div class="news-chars">[+4741 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">ESA / Space</span><span class="news-date">2026-05-04</span></div><div class="news-title">Launch boosts European Earth monitoring and connectivity</div><p class="news-snippet">Thirteen European satellites on the same rideshare launcher have successfully reached orbit, bringing capabilities to Italian and Greek monitoring programmes as well as CubeSats.</p><div class="news-chars">[+5172 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">NAB / AI</span><span class="news-date">2026-05-04</span></div><div class="news-title">NAB sees AI influence useful life and value of software</div><p class="news-snippet">NAB has reduced the value and useful life of its capitalised software assets, in part because AI now allows software to be built or replicated quickly and cheaply. The bank took a $1.3 billion hit t…</p><div class="news-chars">[+3420 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">ESA / Greece</span><span class="news-date">2026-05-04</span></div><div class="news-title">Hellenic Fire System satellites launched for Greece</div><p class="news-snippet">A constellation of four new satellites has been launched for Greece, marking a world first for a national satellite capability dedicated to wildfire detection and tracking.</p><div class="news-chars">[+3607 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">BioSimulation / Mordor</span><span class="news-date">2026-05-04</span></div><div class="news-title">Biosimulation Market to Grow at 16%+ CAGR Reaching USD 11.3 Billion by 2031</div><p class="news-snippet">According to the latest report by Mordor Intelligence, the biosimulation market size is expected to grow from USD 5.22 billion in 2026 to USD 11.3 billion by 2031.</p><div class="news-chars">[+7764 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Schaeffler / VinDynamics</span><span class="news-date">2026-05-04</span></div><div class="news-title">Schaeffler and VinDynamics sign strategic partnership to advance technologies for humanoid Robots</div><p class="news-snippet">Schaeffler and VinDynamics sign a strategic partnership to foster joint research and technology development for advancing humanoid robotics.</p></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Anthropic / Blender</span><span class="news-date">2026-05-04</span></div><div class="news-title">Anthropic's patronage of Blender downgraded to one-off donation</div><p class="news-snippet">AI developer Anthropic's controversial Corporate Patron status of the Blender Development Fund has been downgraded to a one-off donation, the Blender Foundation confirmed.</p><div class="news-chars">[+3235 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Samsung / Leaks</span><span class="news-date">2026-05-04</span></div><div class="news-title">Samsung Galaxy S27 Ultra Leak: Major Design Overhaul Revealed</div><p class="news-snippet">The Samsung Galaxy S27 Ultra is set to make waves in the smartphone industry, blending innovative technology with refined design to deliver a premium user experience.</p><div class="news-chars">[+5488 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Tom Johnson / Docs</span><span class="news-date">2026-05-04</span></div><div class="news-title">Developing internal skills for recurring documentation needs — like release notes</div><p class="news-snippet">The recurring task of release docs. The primary repeatable tasks I do involve writing release docs. For several AI-related writing tasks, I rely on internal skill documents.</p><div class="news-chars">[+8830 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Nepal / Govt</span><span class="news-date">2026-05-04</span></div><div class="news-title">PM Shah backs landless citizen identification, resettlement plan</div><p class="news-snippet">Prime Minister Balendra Shah has said the government is moving toward a structured, transparent and long-term solution to address the issue of landless citizens after verifying their identity.</p><div class="news-chars">[+1466 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">OnEMI / IPO</span><span class="news-date">2026-05-04</span></div><div class="news-title">OnEMI Technology Solutions IPO Day 2: Subscribed 27% so far, GMP at 2%</div><p class="news-snippet">The RS 925 crore IPO of OnEMI Technology Solutions has been subscribed 27%, on the second day of bidding, out of a total issue size of 3.97 crore shares.</p><div class="news-chars">[+4462 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Trifork / Finance</span><span class="news-date">2026-05-04</span></div><div class="news-title">28/2026 · Trifork Group: Weekly report on share buyback</div><p class="news-snippet">Schindellegi, Switzerland 4 May 2026 Trifork Group AG Company announcement no. 28/2026. Weekly report on share buyback initiated on 27 February 2025.</p><div class="news-chars">[+2316 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Worldline / SIX</span><span class="news-date">2026-05-04</span></div><div class="news-title">WORLDLINE: Finalisation of the divestment of Electronic Data Management to SIX</div><p class="news-snippet">Worldline announces the finalisation of the divestment of Electronic Data Management to SIX Paris La Défense, 4 May 2026. Worldline [Euronext: WLN], Europe's leading operator of critical infrastructure.</p><div class="news-chars">[+4669 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Trifork / Fintech</span><span class="news-date">2026-05-04</span></div><div class="news-title">New CCO to lead Trifork's Fintech expansion in AI-driven landscape</div><p class="news-snippet">Copenhagen, 4 May 2026 Trifork Group AG Press Release. Trifork appoints Bjørn Buchmann-Slomp as Chief Commercial Officer of its Fintech division.</p><div class="news-chars">[+4284 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Cloud / Architecture</span><span class="news-date">2026-05-04</span></div><div class="news-title">How a cloud-native architecture handles persistent storage</div><p class="news-snippet">Cloud-native, or containerised, applications are now mainstream. As many as 82% of enterprises now have Kubernetes in production, according to the Cloud Native Computing Forum (CNCF).</p><div class="news-chars">[+9938 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Five Eyes / Security</span><span class="news-date">2026-05-03</span></div><div class="news-title">Five Eyes spook shops warn agentic is too wonky for rapid rollout</div><p class="news-snippet">Information security agencies from the Five Eyes security alliance have co-authored guidance on the use of agentic AI that warns the technology will likely misbehave and amplifies organisational risk.</p><div class="news-chars">[+4635 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Zendesk / Australia</span><span class="news-date">2026-05-03</span></div><div class="news-title">How Australian firms are using AI in customer experience</div><p class="news-snippet">At the recent Zendesk Future of Service event in Sydney, Australian technology leaders provided a rare glimpse into how they are applying or preparing to apply artificial intelligence to customer experience.</p><div class="news-chars">[+14165 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Education / Teachers</span><span class="news-date">2026-05-03</span></div><div class="news-title">How To Become Front-Line Advocates For A New Teacher Pipeline</div><p class="news-snippet">America faces more than just a teacher shortage — it has a teacher credential crisis, and it's time to discuss a commonsense solution. The national estimates for the 2025-2026 school year indicate a shortage.</p><div class="news-chars">[+6364 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">ChatGPT / Security</span><span class="news-date">2026-05-03</span></div><div class="news-title">ChatGPT advanced account security adds passkeys and hardware keys</div><p class="news-snippet">Journalists, elected officials, researchers, and political dissidents have spent years adapting their accounts to phishing-resistant authentication on consumer platforms. ChatGPT now joins that list.</p><div class="news-chars">[+2277 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Enterprise AI</span><span class="news-date">2026-05-03</span></div><div class="news-title">Bridging the gap: Legacy tools gain enterprise AI support</div><p class="news-snippet">Updates over the last two months to legacy IT automation tools will begin connecting agentic AI to systems at the heart of the most critical enterprise workflows, from ERP to mainframes.</p><div class="news-chars">[+11604 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Health NZ</span><span class="news-date">2026-05-03</span></div><div class="news-title">Health New Zealand locum doctor costs hit $218m amid staff gaps</div><p class="news-snippet">Shearer said clinicians stepping into locum roles often help sustain services that would otherwise be at risk. Our aim always is to ensure we continue to prioritise recruitment for our permanent staff.</p><div class="news-chars">[+3857 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Linux / Security</span><span class="news-date">2026-05-02</span></div><div class="news-title">Week in review: High-severity LPE vulnerability in the Linux kernel, cPanel 0-day exploited for months</div><p class="news-snippet">Here is an overview of some of last week's most interesting news, articles, interviews and videos on cybersecurity. The AI criminal mastermind is already hiring on gig economy platforms.</p><div class="news-chars">[+20261 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Nigeria / AI</span><span class="news-date">2026-05-02</span></div><div class="news-title">Beyond Chatgpt: The hidden AI opportunities Nigeria is missing</div><p class="news-snippet">By Tosin Shobukola. By all appearances, Artificial Intelligence feels distant, complex, even intimidating to many Nigerian businesses. For some, it is a vague concept wrapped in buzzwords.</p><div class="news-chars">[+5315 chars]</div></div>
+          <div class="news-cell"><div class="news-meta"><span class="news-source">Apple / Mosyle</span><span class="news-date">2026-05-02</span></div><div class="news-title">Apple @ Work: Unpacking the top mobile threats facing your Apple fleet this year</div><p class="news-snippet">Apple @ Work is exclusively brought to you by Mosyle, the only Apple Unified Platform — the only solution that integrates in a single professional-grade platform all the solutions necessary for Apple device management.</p><div class="news-chars">[+5317 chars]</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span class="footer-text">CloudShift · Competitive Intelligence · Virtuhire · May 2026</span>
+    <div class="footer-right">
+      <a class="footer-link" href="#">Privacy</a>
+      <a class="footer-link" href="#">Terms</a>
+      <a class="footer-link" href="#">Support</a>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+/* Toggle helpers */
+function toggleSection(bodyId, arrowId, lblId) {
+  var b = document.getElementById(bodyId);
+  var a = document.getElementById(arrowId);
+  var l = document.getElementById(lblId);
+  var isOpen = b.style.maxHeight !== '0px';
+  b.style.maxHeight = isOpen ? '0px' : '9999px';
+  a.classList.toggle('open', !isOpen);
+  if (l) l.textContent = isOpen ? 'Expand' : 'Collapse';
+}
+function toggleChart(bodyId, arrowId) {
+  var b = document.getElementById(bodyId);
+  var a = document.getElementById(arrowId);
+  var isOpen = b.style.maxHeight !== '0px';
+  b.style.maxHeight = isOpen ? '0px' : '9999px';
+  a.classList.toggle('open', !isOpen);
+}
+
+/* Chart defaults */
+Chart.defaults.color = 'rgba(255,255,255,0.38)';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+
+/* Donut */
+new Chart(document.getElementById('c-donut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Large','Enterprise','Mid-size','Small'],
+    datasets: [{ data: [37.8,32.4,16.2,13.5], backgroundColor: ['#22d3ee','#a78bfa','#8b5cf6','#60a5fa'], borderWidth: 2, borderColor: 'rgba(4,8,31,0.8)' }]
+  },
+  options: { responsive:true, maintainAspectRatio:false, cutout:'68%', plugins:{ legend:{display:false}, tooltip:{callbacks:{label:function(ctx){return ' '+ctx.label+': '+ctx.raw+'%';}}}} }
+});
+
+/* Bar */
+var companies = ['OpenText','Tungsten','Appian','Highradius','Tipalti','Automation...','SimplePractice','Tabra','Drata','Thoropass','NexHealth','Vagaro','Workable','CodeSignal','GlossGenius','GoodTime','Strike Graph','Woven','GlassHouse'];
+var empNums = [5000,3000,3000,3000,3000,3000,3000,700,700,700,300,300,300,200,200,200,100,50,50];
+var empColors = empNums.map(function(_,i){ return i<7?'#22d3ee':i<10?'#a78bfa':i<13?'#8b5cf6':'#60a5fa'; });
+new Chart(document.getElementById('c-bar'), {
+  type:'bar',
+  data:{ labels:companies, datasets:[{data:empNums, backgroundColor:empColors, borderRadius:3, borderSkipped:false}] },
+  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{callback:function(v){return v>=1000?(v/1000)+'k':v;},font:{size:10}}, grid:{color:'rgba(255,255,255,0.05)'}}, y:{ticks:{font:{size:10}}, grid:{display:false}} } }
+});
+
+/* Bubble */
+var bubs = [
+  {label:'OpenText',x:4500,y:150,r:18,c:'#22d3ee'},
+  {label:'Automation Anywhere',x:350,y:950,r:12,c:'#a78bfa'},
+  {label:'UiPath',x:1700,y:1950,r:16,c:'#8b5cf6'},
+  {label:'Appian',x:500,y:530,r:10,c:'#67e8f9'},
+  {label:'OneTrust',x:2600,y:920,r:17,c:'#60a5fa'},
+  {label:'MINDBODY',x:200,y:500,r:8,c:'#c4b5fd'},
+  {label:'Workable',x:120,y:480,r:7,c:'#818cf8'},
+  {label:'Vagaro',x:80,y:200,r:6,c:'#38bdf8'},
+  {label:'GoodTime',x:40,y:90,r:4,c:'#a78bfa'},
+  {label:'Woven',x:20,y:50,r:3,c:'#22d3ee'},
+  {label:'CodeSignal',x:300,y:180,r:7,c:'#1d4ed8'}
+];
+new Chart(document.getElementById('c-bubble'), {
+  type:'bubble',
+  data:{ datasets:bubs.map(function(b){ return {label:b.label, data:[{x:b.x,y:b.y,r:b.r}], backgroundColor:b.c+'88', borderColor:b.c, borderWidth:1}; }) },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{callbacks:{label:function(ctx){ return ' '+ctx.dataset.label+'  $'+ctx.raw.x.toLocaleString()+'M rev / $'+ctx.raw.y.toLocaleString()+'M fund';}}} }, scales:{ x:{title:{display:true,text:'Revenue (USD M)',font:{size:10}}, ticks:{callback:function(v){return v>=1000?'$'+(v/1000).toFixed(1)+'bn':'$'+v+'m';},font:{size:10}}, min:-200, grid:{color:'rgba(255,255,255,0.05)'}}, y:{title:{display:true,text:'Funding (USD M)',font:{size:10}}, ticks:{callback:function(v){return v>=1000?'$'+(v/1000).toFixed(1)+'bn':'$'+v+'m';},font:{size:10}}, min:-100, grid:{color:'rgba(255,255,255,0.05)'}} }, layout:{padding:20} }
+});
+</script>
+</body>
+</html>
